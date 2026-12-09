@@ -1,0 +1,176 @@
+﻿@page "/"
+@using CharlottePipe.Demo.Client.Services
+@using CharlottePipe.Demo.Contracts
+@inject OrdersApiClient OrdersApi
+@inject IDialogService DialogService
+
+<PageTitle>Operations Dashboard</PageTitle>
+
+<div class="dashboard">
+	<header class="dashboard-header">
+		<div>
+			<p class="eyebrow">Operations overview</p>
+			<h1>Good morning, team.</h1>
+			<p class="dashboard-subtitle">Track product performance and order volume across your business.</p>
+		</div>
+		<MudButton Class="new-order-button" OnClick="OpenOrderDialogAsync" Variant="Variant.Filled">New order</MudButton>
+	</header>
+
+	<section class="section-heading">
+		<div><p class="eyebrow">Product portfolio</p><h2>Product performance</h2></div>
+		<span class="api-status">@LocationSummary</span>
+	</section>
+
+	@if (loadError is not null)
+	{
+		<div class="dashboard-message error" role="alert">
+			<strong>@loadError</strong>
+			<p>API endpoint: <code>https://localhost:7040</code></p>
+			<button class="retry-button" type="button" @onclick="LoadDashboardAsync">Try again</button>
+		</div>
+	}
+	else if (isLoading)
+	{
+		<p class="dashboard-message">Loading products and orders...</p>
+	}
+	else
+	{
+		<section class="product-grid" aria-label="Product performance">
+			@foreach (var product in products)
+			{
+				<article class="product-card">
+					<div class="product-card-top"><span class="product-mark @GetProductClass(product.Category)" style="background-color: @GetProductColor(product.Category)">@GetProductInitials(product.Name)</span><span class="status-pill">Active</span></div>
+					<h3>@product.Name</h3>
+					<p class="product-description">@product.Category product line</p>
+					<div class="product-metric"><strong>@product.UnitPrice.ToString("C")</strong><span class="trend neutral">Unit price</span></div>
+					<div class="progress-track"><span style="width: 100%"></span></div><div class="product-footer"><span>Available for orders</span><span>Product #@product.Id</span></div>
+				</article>
+			}
+		</section>
+
+		<div class="dashboard-data-grid">
+			<section class="chart-card" aria-labelledby="cost-chart-title">
+				<div class="card-heading">
+					<div>
+						<p class="eyebrow">Sales performance</p>
+						<h2 id="cost-chart-title">Cost by product type</h2>
+					</div>
+						<div class="chart-legend">Last 7 days</div>
+				</div>
+				@if (chartSeries.Count > 0)
+				{
+					<MudChart ChartType="ChartType.Bar" ChartSeries="chartSeries" ChartLabels="chartLabels" Width="100%" Height="320px" />
+				}
+				else
+				{
+					<p class="dashboard-message">No cost data is available for the selected period.</p>
+				}
+			</section>
+
+			<section class="orders-card" aria-labelledby="recent-orders-title">
+			<div class="section-heading compact">
+				<div><p class="eyebrow">Order activity</p><h2 id="recent-orders-title">Recent orders</h2></div>
+				<span class="api-status">From CharlottePipeDemo</span>
+			</div>
+			@if (orders.Count == 0)
+			{
+				<p class="dashboard-message">No orders have been recorded yet.</p>
+			}
+			else
+			{
+				<div class="orders-table-wrap">
+					<table class="orders-table">
+						<thead><tr><th>Location</th><th>Items</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+						<tbody>
+							@foreach (var order in orders.OrderByDescending(order => order.OrderedAtUtc).Take(5))
+							{
+								<tr><td>@order.LocationName</td><td>@order.Items.Sum(item => item.Quantity)</td><td>@order.OrderedAtUtc.ToLocalTime().ToString("MMM d, yyyy")</td><td class="order-total">@order.Total.ToString("C")</td><td><span class="order-status @GetOrderStatusClass(order.Status)">@order.Status</span></td></tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+			</section>
+		</div>
+	}
+</div>
+
+@code {
+	private IReadOnlyList<ProductDto> products = [];
+	private IReadOnlyList<OrderDto> orders = [];
+	private IReadOnlyList<LocationDto> locations = [];
+	private List<ChartSeries<double>> chartSeries = [];
+	private string[] chartLabels = [];
+	private bool isLoading = true;
+	private string? loadError;
+
+	private string OrderSummary => $"{orders.Count} order{(orders.Count == 1 ? "" : "s")} loaded";
+	private string LocationSummary => $"{products.Count} products · {locations.Count} locations";
+
+	protected override async Task OnInitializedAsync() => await LoadDashboardAsync();
+
+	private async Task LoadDashboardAsync()
+	{
+		isLoading = true;
+		loadError = null;
+
+		try
+		{
+			products = await OrdersApi.GetProductsAsync();
+			orders = await OrdersApi.GetOrdersAsync();
+			locations = await OrdersApi.GetLocationsAsync();
+			var costs = await OrdersApi.GetDailyProductCostsAsync(7);
+			BuildChart(costs);
+		}
+		catch (HttpRequestException)
+		{
+			loadError = "The API could not be reached. Start the server and refresh the page.";
+		}
+		finally
+		{
+			isLoading = false;
+		}
+	}
+
+	private void BuildChart(IReadOnlyList<DailyProductCostDto> costs)
+	{
+		chartLabels = costs
+			.Select(cost => cost.Date)
+			.Distinct()
+			.Order()
+			.Select(date => date.ToString("MMM d"))
+			.ToArray();
+
+		var categoryOrder = new[] { "PVC", "Ductile Iron", "Copper" };
+		chartSeries = categoryOrder
+			.Select(category => new ChartSeries<double>
+			{
+				Name = category,
+				Data = chartLabels
+					.Select(label => costs
+						.Where(cost => string.Equals(cost.ProductCategory, category, StringComparison.OrdinalIgnoreCase)
+							&& cost.Date.ToString("MMM d") == label)
+						.Sum(cost => (double)cost.Cost))
+					.ToArray()
+			})
+			.ToList();
+	}
+
+	private async Task OpenOrderDialogAsync()
+	{
+		var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+		var dialog = await DialogService.ShowAsync<NewOrderDialog>("Create a new order", options);
+		var result = await dialog.Result;
+		if (result is not null && !result.Canceled) await LoadDashboardAsync();
+	}
+
+	private static string GetProductClass(string category) => category switch { "PVC" => "pipe", "Ductile Iron" => "iron", _ => "copper" };
+	private static string GetProductColor(string category) => category switch
+	{
+		"PVC" => "#b62032",
+		"Ductile Iron" => "#1a1a1a",
+		_ => "#777"
+	};
+	private static string GetProductInitials(string name) => string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => word[0])).ToUpperInvariant();
+	private static string GetOrderStatusClass(string status) => status.ToLowerInvariant() switch { "completed" => "completed", "processing" => "processing", _ => "submitted" };
+}

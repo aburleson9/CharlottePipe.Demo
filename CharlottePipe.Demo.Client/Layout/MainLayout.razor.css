@@ -1,0 +1,84 @@
+.page {
+    position: relative;
+}
+
+main {
+    flex: 1;
+}
+
+.top-row {
+    background-color: #fff;
+    border-bottom: 1px solid #e1e6eb;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 3.5rem;
+    padding: 0 2.5rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin-right: auto;
+    color: #1a1a1a;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    text-decoration: none;
+}
+
+.brand-pipe {
+    display: grid;
+    width: 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+    border-radius: .3rem;
+    background: #b62032;
+    color: white;
+    font-size: 1.05rem;
+    font-weight: 900;
+}
+
+.top-row-status,
+.top-row-user {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    color: #666;
+    font-size: .75rem;
+}
+
+.status-dot {
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: #b62032;
+}
+
+.user-avatar {
+    display: grid;
+    width: 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #f0f0f0;
+    color: #1a1a1a;
+    font-size: .65rem;
+    font-weight: 800;
+}
+
+@media (max-width: 640.98px) {
+    .top-row {
+        gap: 1rem;
+        padding: 0 1rem;
+    }
+
+    .top-row-status {
+        display: none;
+    }
+
+    .top-row-user span:not(.user-avatar) {
+        display: none;
+    }
+}

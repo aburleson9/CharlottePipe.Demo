@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CharlottePipe.Demo.Client/CharlottePipe.Demo.Client.csproj" />
+  <Project Path="CharlottePipe.Demo.Contracts/CharlottePipe.Demo.Contracts.csproj" />
+  <Project Path="CharlottePipe.Demo.Server/CharlottePipe.Demo.Server.csproj" />
+</Solution>

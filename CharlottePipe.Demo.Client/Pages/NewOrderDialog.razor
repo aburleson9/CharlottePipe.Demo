@@ -1,0 +1,129 @@
+@using CharlottePipe.Demo.Contracts
+@using CharlottePipe.Demo.Client.Services
+@inject OrdersApiClient OrdersApi
+@inject ISnackbar Snackbar
+
+<MudDialog>
+	<DialogContent>
+		@if (isLoading)
+		{
+			<MudProgressLinear Indeterminate="true" Color="Color.Error" />
+			<MudText Class="mt-4">Loading products and locations...</MudText>
+		}
+		else if (loadError is not null)
+		{
+			<MudAlert Severity="Severity.Error">@loadError</MudAlert>
+		}
+		else if (locations.Count == 0 || products.Count == 0)
+		{
+			<MudAlert Severity="Severity.Warning">The API returned no active products or locations. Check the server seed data.</MudAlert>
+		}
+		else
+		{
+			<MudForm @ref="orderForm">
+				<MudSelect T="int" Label="Location" @bind-Value="locationId" Required="true" RequiredError="Select a location" Class="mb-4">
+					@foreach (var location in locations)
+					{
+						<MudSelectItem T="int" Value="@location.Id">@location.Name — @location.City, @location.State</MudSelectItem>
+					}
+				</MudSelect>
+				@foreach (var line in orderLines)
+				{
+					<div class="order-line">
+						<MudSelect T="int" Label="Product" @bind-Value="line.ProductId" Required="true" RequiredError="Select a product" Class="product-select">
+							@foreach (var product in products)
+							{
+								<MudSelectItem T="int" Value="@product.Id">@product.Name — @product.Category (@product.UnitPrice.ToString("C"))</MudSelectItem>
+							}
+						</MudSelect>
+						<MudNumericField T="int" Label="Quantity" @bind-Value="line.Quantity" Min="1" Required="true" RequiredError="Enter a quantity" Class="quantity-field" />
+						<MudIconButton ButtonType="ButtonType.Button" Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="@(() => RemoveLine(line))" Disabled="@(orderLines.Count == 1)" />
+					</div>
+				}
+				<MudButton ButtonType="ButtonType.Button" OnClick="@AddLine" Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Add">Add product</MudButton>
+			</MudForm>
+		}
+	</DialogContent>
+	<DialogActions>
+		<MudButton ButtonType="ButtonType.Button" OnClick="@Cancel" Color="Color.Dark">Cancel</MudButton>
+		@if (loadError is null && !isLoading && locations.Count > 0 && products.Count > 0)
+		{
+			<MudButton ButtonType="ButtonType.Submit" OnClick="@CreateOrderAsync" Color="Color.Error" Variant="Variant.Filled" Disabled="isSaving">@(isSaving ? "Saving..." : "Create order")</MudButton>
+		}
+	</DialogActions>
+</MudDialog>
+
+@code {
+	[CascadingParameter]
+	private IMudDialogInstance DialogInstance { get; set; } = null!;
+
+	private IReadOnlyList<ProductDto> products = [];
+	private IReadOnlyList<LocationDto> locations = [];
+	private MudForm? orderForm;
+	private int locationId;
+	private List<OrderLine> orderLines = [new()];
+	private bool isLoading = true;
+	private bool isSaving;
+	private string? loadError;
+
+	protected override async Task OnInitializedAsync()
+	{
+		try
+		{
+			products = await OrdersApi.GetProductsAsync();
+			locations = await OrdersApi.GetLocationsAsync();
+			if (products.Count == 0 || locations.Count == 0) loadError = "The product or location endpoint returned no records.";
+		}
+		catch (HttpRequestException)
+		{
+			loadError = "The API could not be reached. Start the server and try again.";
+		}
+		finally
+		{
+			isLoading = false;
+		}
+	}
+
+	private void Cancel() => DialogInstance.Cancel();
+
+	private void AddLine() => orderLines.Add(new OrderLine());
+
+	private void RemoveLine(OrderLine line)
+	{
+		if (orderLines.Count > 1)
+		{
+			orderLines.Remove(line);
+		}
+	}
+
+	private async Task CreateOrderAsync()
+	{
+		if (orderForm is null) return;
+		await orderForm.ValidateAsync();
+		if (!orderForm.IsValid || locationId <= 0 || orderLines.Any(line => line.ProductId <= 0 || line.Quantity <= 0)) return;
+
+		isSaving = true;
+		try
+		{
+			await OrdersApi.CreateOrderAsync(new CreateOrderRequestDto(
+				locationId,
+				orderLines.Select(line => new CreateOrderItemDto(line.ProductId, line.Quantity)).ToList()));
+			Snackbar.Add("Order created successfully.", Severity.Success);
+			DialogInstance.Close(DialogResult.Ok(true));
+		}
+		catch (HttpRequestException)
+		{
+			Snackbar.Add("The order could not be saved. Check that the API is running.", Severity.Error);
+		}
+		finally
+		{
+			isSaving = false;
+		}
+	}
+
+	private sealed class OrderLine
+	{
+		public int ProductId { get; set; }
+		public int Quantity { get; set; } = 1;
+	}
+}
