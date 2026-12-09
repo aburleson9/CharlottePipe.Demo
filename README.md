@@ -18,17 +18,11 @@ The application is intentionally small enough to understand quickly, while showi
 
 ## Application Preview
 
-<!-- Replace these placeholders with screenshots committed under docs/images/. -->
-
-| Dashboard | New Order Dialog |
+| Dashboard | GitHub Actions Pipeline |
 | --- | --- |
-| ![Dashboard screenshot](docs/images/dashboard.png) | ![New order dialog screenshot](docs/images/new-order-dialog.png) |
+| ![Dashboard screenshot](docs/images/dashboard.png) | ![Pipeline screenshot](docs/images/pipeline.png) |
 
-| Scalar API Documentation | GitHub Actions Build |
-| --- | --- |
-| ![API documentation screenshot](docs/images/api-documentation.png) | ![Pipeline screenshot](docs/images/pipeline.png) |
-
-If the images are not available yet, the links above act as a screenshot checklist. Recommended captures are the dashboard, the multi-item order dialog, the Scalar endpoint page, and a successful pull-request workflow.
+These screenshots highlight the application experience and the pull-request build pipeline.
 
 ## Layered Design
 
