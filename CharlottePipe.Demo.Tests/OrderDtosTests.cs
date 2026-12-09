@@ -3,18 +3,21 @@ using Xunit;
 
 namespace CharlottePipe.Demo.Tests;
 
-public sealed class OrderDtosTests
+public sealed class OrderResponsesTests
 {
     [Fact]
     public void CreateOrderRequest_can_contain_multiple_items()
     {
-        var request = new CreateOrderRequestDto(
-            7,
+        var request = new CreateOrderRequest
+        {
+            LocationId = 7,
+            Items =
             [
-                new CreateOrderItemDto(1, 12),
-                new CreateOrderItemDto(2, 4),
-                new CreateOrderItemDto(3, 8)
-            ]);
+                new CreateOrderItemRequest { ProductId = 1, Quantity = 12 },
+                new CreateOrderItemRequest { ProductId = 2, Quantity = 4 },
+                new CreateOrderItemRequest { ProductId = 3, Quantity = 8 }
+            ]
+        };
 
         Assert.Equal(7, request.LocationId);
         Assert.NotNull(request.Items);
@@ -26,9 +29,15 @@ public sealed class OrderDtosTests
     }
 
     [Fact]
-    public void ProductDto_preserves_product_details()
+    public void ProductResponse_preserves_product_details()
     {
-        var product = new ProductDto(1, "PVC Pipe & Fittings", "PVC", 24.50m);
+        var product = new ProductResponse
+        {
+            Id = 1,
+            Name = "PVC Pipe & Fittings",
+            Category = "PVC",
+            UnitPrice = 24.50m
+        };
 
         Assert.Equal(1, product.Id);
         Assert.Equal("PVC Pipe & Fittings", product.Name);
@@ -37,9 +46,15 @@ public sealed class OrderDtosTests
     }
 
     [Fact]
-    public void LocationDto_preserves_location_details()
+    public void LocationResponse_preserves_location_details()
     {
-        var location = new LocationDto(3, "Charlotte Distribution Center", "Charlotte", "NC");
+        var location = new LocationResponse
+        {
+            Id = 3,
+            Name = "Charlotte Distribution Center",
+            City = "Charlotte",
+            State = "NC"
+        };
 
         Assert.Equal(3, location.Id);
         Assert.Equal("Charlotte Distribution Center", location.Name);

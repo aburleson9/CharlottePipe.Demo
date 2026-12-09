@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 @using CharlottePipe.Demo.Client.Services
 @using CharlottePipe.Demo.Contracts
 @inject OrdersApiClient OrdersApi
@@ -97,9 +97,9 @@
 </div>
 
 @code {
-	private IReadOnlyList<ProductDto> products = [];
-	private IReadOnlyList<OrderDto> orders = [];
-	private IReadOnlyList<LocationDto> locations = [];
+	private IReadOnlyList<ProductResponse> products = [];
+	private IReadOnlyList<OrderResponse> orders = [];
+	private IReadOnlyList<LocationResponse> locations = [];
 	private List<ChartSeries<double>> chartSeries = [];
 	private ChartOptions chartOptions = new();
 	private string[] chartLabels = [];
@@ -107,7 +107,7 @@
 	private string? loadError;
 
 	private string OrderSummary => $"{orders.Count} order{(orders.Count == 1 ? "" : "s")} loaded";
-	private string LocationSummary => $"{products.Count} products · {locations.Count} locations";
+	private string LocationSummary => $"{products.Count} products � {locations.Count} locations";
 
 	protected override async Task OnInitializedAsync() => await LoadDashboardAsync();
 
@@ -134,7 +134,7 @@
 		}
 	}
 
-	private void BuildChart(IReadOnlyList<DailyProductCostDto> costs)
+	private void BuildChart(IReadOnlyList<DailyProductCostResponse> costs)
 	{
 		chartLabels = costs
 			.Select(cost => cost.Date)
