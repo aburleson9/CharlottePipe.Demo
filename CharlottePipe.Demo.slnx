@@ -2,4 +2,5 @@
   <Project Path="CharlottePipe.Demo.Client/CharlottePipe.Demo.Client.csproj" />
   <Project Path="CharlottePipe.Demo.Contracts/CharlottePipe.Demo.Contracts.csproj" />
   <Project Path="CharlottePipe.Demo.Server/CharlottePipe.Demo.Server.csproj" />
+  <Project Path="CharlottePipe.Demo.Tests/CharlottePipe.Demo.Tests.csproj" />
 </Solution>
