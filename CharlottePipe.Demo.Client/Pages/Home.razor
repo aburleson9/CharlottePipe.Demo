@@ -59,7 +59,7 @@
 				</div>
 				@if (chartSeries.Count > 0)
 				{
-					<MudChart ChartType="ChartType.Bar" ChartSeries="chartSeries" ChartLabels="chartLabels" Width="100%" Height="320px" />
+					<MudChart ChartType="ChartType.Bar" ChartOptions="chartOptions" ChartSeries="chartSeries" ChartLabels="chartLabels" Width="100%" Height="320px" />
 				}
 				else
 				{
@@ -100,6 +100,7 @@
 	private IReadOnlyList<OrderDto> orders = [];
 	private IReadOnlyList<LocationDto> locations = [];
 	private List<ChartSeries<double>> chartSeries = [];
+	private ChartOptions chartOptions = new();
 	private string[] chartLabels = [];
 	private bool isLoading = true;
 	private string? loadError;
@@ -154,6 +155,13 @@
 					.ToArray()
 			})
 			.ToList();
+
+		chartOptions = new ChartOptions
+		{
+			ChartPalette = categoryOrder
+			.Select(GetProductColor)
+			.ToArray()
+		};
 	}
 
 	private async Task OpenOrderDialogAsync()
