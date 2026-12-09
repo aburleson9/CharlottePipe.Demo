@@ -37,11 +37,13 @@ app.MapGet("/api/products", async (AppDbContext db) =>
         .AsNoTracking()
         .Where(product => product.IsActive)
         .OrderBy(product => product.Name)
-        .Select(product => new ProductDto(
-            product.Id,
-            product.Name,
-            product.Category,
-            product.UnitPrice))
+        .Select(product => new ProductResponse
+        {
+            Id = product.Id,
+            Name = product.Name,
+            Category = product.Category,
+            UnitPrice = product.UnitPrice
+        })
         .ToListAsync();
 });
 
@@ -50,11 +52,13 @@ app.MapGet("/api/locations", async (AppDbContext db) =>
     return await db.Locations
         .AsNoTracking()
         .OrderBy(location => location.Name)
-        .Select(location => new LocationDto(
-            location.Id,
-            location.Name,
-            location.City,
-            location.State))
+        .Select(location => new LocationResponse
+        {
+            Id = location.Id,
+            Name = location.Name,
+            City = location.City,
+            State = location.State
+        })
         .ToListAsync();
 });
 
@@ -66,18 +70,22 @@ app.MapGet("/api/orders", async (AppDbContext db) =>
         .Include(order => order.Items)
             .ThenInclude(item => item.Product)
         .OrderByDescending(order => order.OrderedAtUtc)
-        .Select(order => new OrderDto(
-            order.Id,
-            order.OrderNumber,
-            order.OrderedAtUtc,
-            order.Status,
-            order.Location.Name,
-            order.Items.Sum(item => item.Quantity * item.UnitPrice),
-            order.Items.Select(item => new OrderItemDto(
-                item.ProductId,
-                item.Product.Name,
-                item.Quantity,
-                item.UnitPrice)).ToList()))
+        .Select(order => new OrderResponse
+        {
+            Id = order.Id,
+            OrderNumber = order.OrderNumber,
+            OrderedAtUtc = order.OrderedAtUtc,
+            Status = order.Status,
+            LocationName = order.Location.Name,
+            Total = order.Items.Sum(item => item.Quantity * item.UnitPrice),
+            Items = order.Items.Select(item => new OrderItemResponse
+            {
+                ProductId = item.ProductId,
+                ProductName = item.Product.Name,
+                Quantity = item.Quantity,
+                UnitPrice = item.UnitPrice
+            }).ToList()
+        })
         .ToListAsync();
 });
 
@@ -105,14 +113,16 @@ app.MapGet("/api/orders/cost-by-product-type", async (int? days, AppDbContext db
         })
         .OrderBy(group => group.Key.Date)
         .ThenBy(group => group.Key.ProductCategory)
-        .Select(group => new DailyProductCostDto(
-            group.Key.Date,
-            group.Key.ProductCategory,
-            group.Sum(item => item.Cost)))
+        .Select(group => new DailyProductCostResponse
+        {
+            Date = group.Key.Date,
+            ProductCategory = group.Key.ProductCategory,
+            Cost = group.Sum(item => item.Cost)
+        })
         .ToList();
 });
 
-app.MapPost("/api/orders", async (CreateOrderRequestDto request, AppDbContext db) =>
+app.MapPost("/api/orders", async (CreateOrderRequest request, AppDbContext db) =>
 {
     if (request.LocationId <= 0 || request.Items is null || request.Items.Count == 0)
     {

@@ -57,8 +57,8 @@
 	[CascadingParameter]
 	private IMudDialogInstance DialogInstance { get; set; } = null!;
 
-	private IReadOnlyList<ProductDto> products = [];
-	private IReadOnlyList<LocationDto> locations = [];
+	private IReadOnlyList<ProductResponse> products = [];
+	private IReadOnlyList<LocationResponse> locations = [];
 	private MudForm? orderForm;
 	private int locationId;
 	private List<OrderLine> orderLines = [new()];
@@ -105,9 +105,15 @@
 		isSaving = true;
 		try
 		{
-			await OrdersApi.CreateOrderAsync(new CreateOrderRequestDto(
-				locationId,
-				orderLines.Select(line => new CreateOrderItemDto(line.ProductId, line.Quantity)).ToList()));
+			await OrdersApi.CreateOrderAsync(new CreateOrderRequest
+			{
+				LocationId = locationId,
+				Items = orderLines.Select(line => new CreateOrderItemRequest
+				{
+					ProductId = line.ProductId,
+					Quantity = line.Quantity
+				}).ToList()
+			});
 			Snackbar.Add("Order created successfully.", Severity.Success);
 			DialogInstance.Close(DialogResult.Ok(true));
 		}
