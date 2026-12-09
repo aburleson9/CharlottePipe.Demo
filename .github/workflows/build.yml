@@ -23,3 +23,6 @@ jobs:
 
       - name: Build
         run: dotnet build CharlottePipe.Demo.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test CharlottePipe.Demo.slnx --configuration Release --no-build --verbosity normal
