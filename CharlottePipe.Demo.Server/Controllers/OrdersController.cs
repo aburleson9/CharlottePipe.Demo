@@ -25,7 +25,8 @@ public sealed class OrdersController(IOrderService orderService,
     public async Task<ActionResult<IReadOnlyList<OrderResponse>>> GetOrdersAsync(
         CancellationToken cancellationToken)
     {
-        return Ok(await _orderService.GetOrdersAsync(cancellationToken));
+        var result = await _orderService.GetOrdersAsync(cancellationToken);
+        return Ok(result);
     }
 
     /// <summary>

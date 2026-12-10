@@ -31,7 +31,7 @@ public sealed class CostService(AppDbContext db) : ICostService
             })
             .ToListAsync(cancellationToken);
 
-        return items
+        var result = items
             .GroupBy(item => new
             {
                 Date = DateOnly.FromDateTime(item.OrderedAtUtc),
@@ -46,5 +46,7 @@ public sealed class CostService(AppDbContext db) : ICostService
                 Cost = group.Sum(item => item.Cost)
             })
             .ToList();
+
+        return result;
     }
 }
