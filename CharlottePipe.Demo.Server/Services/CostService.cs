@@ -17,7 +17,7 @@ public sealed class CostService(AppDbContext db) : ICostService
     public async Task<IReadOnlyList<DailyProductCostResponse>> GetDailyProductCostsAsync(int? days,
                                                                                          CancellationToken cancellationToken = default)
     {
-        var numberOfDays = Math.Clamp(days ?? 30, 1, 365);
+        var numberOfDays = days ?? 7;
         var startDate = DateTime.UtcNow.Date.AddDays(-numberOfDays + 1);
 
         var items = await _db.OrderItems

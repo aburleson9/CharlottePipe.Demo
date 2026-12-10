@@ -50,11 +50,11 @@
 		</section>
 
 		<div class="dashboard-data-grid">
-			<section class="chart-card" aria-labelledby="cost-chart-title">
+			<section class="chart-card">
 				<div class="card-heading">
 					<div>
 						<p class="eyebrow">Sales performance</p>
-						<h2 id="cost-chart-title">Cost by product type</h2>
+						<h2>Cost by product type</h2>
 					</div>
 						<div class="chart-legend">Last 7 days</div>
 				</div>
@@ -68,9 +68,9 @@
 				}
 			</section>
 
-			<section class="orders-card" aria-labelledby="recent-orders-title">
+			<section class="orders-card">
 			<div class="section-heading compact">
-				<div><p class="eyebrow">Order activity</p><h2 id="recent-orders-title">Recent orders</h2></div>
+				<div><p class="eyebrow">Order activity</p><h2>Recent orders</h2></div>
 				<span class="api-status">From CharlottePipeDemo</span>
 			</div>
 			@if (orders.Count == 0)
@@ -106,7 +106,6 @@
 	private bool isLoading = true;
 	private string? loadError;
 
-	private string OrderSummary => $"{orders.Count} order{(orders.Count == 1 ? "" : "s")} loaded";
 	private string LocationSummary => $"{products.Count} products · {locations.Count} locations";
 
 	protected override async Task OnInitializedAsync() => await LoadDashboardAsync();
