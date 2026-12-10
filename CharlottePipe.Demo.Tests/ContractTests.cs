@@ -3,7 +3,7 @@ using Xunit;
 
 namespace CharlottePipe.Demo.Tests;
 
-public sealed class OrderResponsesTests
+public sealed class ContractTests
 {
     [Fact]
     public void CreateOrderRequest_can_contain_multiple_items()

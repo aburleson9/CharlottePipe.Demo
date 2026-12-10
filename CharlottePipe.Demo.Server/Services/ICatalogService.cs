@@ -5,7 +5,7 @@ namespace CharlottePipe.Demo.Server.Services;
 public interface ICatalogService
 {
     /// <summary>
-    /// 
+    /// Get All Products
     /// </summary>
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
